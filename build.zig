@@ -1,8 +1,10 @@
 const std = @import("std");
 
+const version = @import("build.zig.zon").version;
+
 const targets: []const std.Target.Query = &.{
-    .{ .cpu_arch = .x86_64, .os_tag = .linux },
-    .{ .cpu_arch = .aarch64, .os_tag = .linux },
+    .{ .cpu_arch = .x86_64, .os_tag = .linux, .abi = .gnu, .glibc_version = .{ .major = 2, .minor = 28, .patch = 0 } },
+    .{ .cpu_arch = .aarch64, .os_tag = .linux, .abi = .gnu, .glibc_version = .{ .major = 2, .minor = 28, .patch = 0 } },
     .{ .cpu_arch = .aarch64, .os_tag = .macos },
     .{ .cpu_arch = .x86_64, .os_tag = .macos },
     .{ .cpu_arch = .x86_64, .os_tag = .windows },
@@ -23,15 +25,32 @@ pub fn build(b: *std.Build) !void {
                 prod_exe.subsystem = .windows;
             }
 
-            const triple = try t.zigTriple(b.allocator);
             const ext = prod_target.result.exeFileExt();
-            const dir_name = b.fmt("zournal-{s}", .{triple});
+            const dir_name = b.fmt("zournal-{s}-{s}-{s}", .{ version, @tagName(t.cpu_arch.?), @tagName(t.os_tag.?) });
 
             const wf = b.addWriteFiles();
             _ = wf.addCopyFile(prod_exe.getEmittedBin(), b.fmt("{s}/zournal{s}", .{ dir_name, ext }));
             if (t.os_tag == .linux) {
                 _ = wf.addCopyFile(b.path("resources/zournal.desktop"), b.fmt("{s}/zournal.desktop", .{dir_name}));
                 _ = wf.addCopyFile(b.path("resources/zournal.png"), b.fmt("{s}/zournal.png", .{dir_name}));
+
+                const arch = @tagName(t.cpu_arch.?);
+                const appdir = b.fmt("Zournal-{s}.AppDir", .{arch});
+
+                _ = wf.addCopyFile(prod_exe.getEmittedBin(), b.fmt("{s}/AppRun", .{appdir}));
+                _ = wf.addCopyFile(b.path("resources/zournal.desktop"), b.fmt("{s}/zournal.desktop", .{appdir}));
+                _ = wf.addCopyFile(b.path("resources/zournal.png"), b.fmt("{s}/zournal.png", .{appdir}));
+
+                const appimage_name = b.fmt("Zournal-{s}-{s}.AppImage", .{ version, arch });
+                const tool = b.addSystemCommand(&.{"appimagetool"});
+                tool.setEnvironmentVariable("ARCH", arch);
+                tool.setEnvironmentVariable("VERSION", version);
+                _ = tool.captureStdErr(.{});
+                tool.addDirectoryArg2(wf.getDirectory().path(b, appdir), .{});
+                const appimage = tool.addOutputFileArg2(appimage_name, .{});
+
+                const install_appimage = b.addInstallFileWithDir(appimage, .prefix, appimage_name);
+                b.getInstallStep().dependOn(&install_appimage.step);
             }
 
             const archive_name = b.fmt("{s}.tar.gz", .{dir_name});
@@ -105,10 +124,14 @@ fn setupExe(
         }),
     };
 
+    const options = b.addOptions();
+    options.addOption([]const u8, "version", version);
+
     exe.root_module.addImport("zqlite", zqlite.module("zqlite"));
     exe.root_module.addImport("known-folders", known_folders);
     exe.root_module.addImport("dvui", dvui_dep.module("dvui_sdl3"));
     exe.root_module.addImport("sdl-backend", dvui_dep.module("sdl3"));
+    exe.root_module.addOptions("build_options", options);
 
     return exe;
 }
