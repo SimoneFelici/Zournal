@@ -6,8 +6,8 @@
 
     .dependencies = .{
         .dvui = .{
-            .url = "git+https://github.com/david-vanderson/dvui?ref=main#83ffb66b8fe56aa3599bd4d2b085114a43f42d5a",
-            .hash = "dvui-0.6.0-dev-AQFJmQ3KAwH8_NtxjgPBy-cNP9tP51n1S1_oDba47qo0",
+            .url = "git+https://github.com/david-vanderson/dvui?ref=main#1cdfad4f3b07712d8e044aa1a25bfed45c1abd51",
+            .hash = "dvui-0.6.0-dev-AQFJmSXrAwFBbbWTxMCpvMo9SGfz_oKaCUrer1-WCSWs",
         },
         .zqlite = .{
             .url = "git+https://github.com/karlseguin/zqlite.zig?ref=master#4fcb7569f12876522cff1e822877dc6f1ed0c523",
