@@ -6,11 +6,11 @@
 
     .dependencies = .{
         .dvui = .{
-            .url = "git+https://github.com/david-vanderson/dvui?ref=main#1cdfad4f3b07712d8e044aa1a25bfed45c1abd51",
-            .hash = "dvui-0.6.0-dev-AQFJmSXrAwFBbbWTxMCpvMo9SGfz_oKaCUrer1-WCSWs",
+            .url = "git+https://github.com/david-vanderson/dvui#9b3b721599987afaf1581daf61f66afdc90f4ad4",
+            .hash = "dvui-0.6.0-dev-AQFJmR85BAGO2fOE_uN3PVCwCIQAL7UULn_Ldel2x7FG",
         },
         .zqlite = .{
-            .url = "git+https://github.com/karlseguin/zqlite.zig?ref=master#4fcb7569f12876522cff1e822877dc6f1ed0c523",
+            .url = "git+https://github.com/karlseguin/zqlite.zig#4fcb7569f12876522cff1e822877dc6f1ed0c523",
             .hash = "zqlite-0.0.1-RWLaY3o_nABef7vfEg_1qMYOsuieweAwgEVHpxwOn5_f",
         },
         .known_folders = .{
