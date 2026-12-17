@@ -56,5 +56,5 @@ zig build -Doptimize=ReleaseSafe
 
 ## Database location:
 - Linux: `$HOME/.local/share/Zournal/`
-- Windows: `%LOCALAPPDATA%\Temp\`
-- Macos: `$HOME/Library/Application Support/`
+- Windows: `%APPDATA%\Zournal\`
+- Macos: `$HOME/Library/Application Support/Zournal`
